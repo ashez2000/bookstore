@@ -64,4 +64,5 @@ VALUES
         'A comprehensive reference on algorithms and data structures.',
         1499.99, 'INR', CURRENT_TIMESTAMP,
         CURRENT_TIMESTAMP
-    );
+    )
+ON CONFLICT (isbn) DO NOTHING;

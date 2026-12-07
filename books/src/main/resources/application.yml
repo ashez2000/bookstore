@@ -4,19 +4,15 @@ server:
 spring:
   application:
     name: books
-
   datasource:
-    uri: jdbc:h2:mem:books_db
-    driverClassName: org.h2.Driver
-    username: root
-    password: password
-
-  h2:
-    console: true
-
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/books
+    username: ${DB_USER:bookstore}
+    password: ${DB_PASSWORD:bookstore}
   jpa:
-    database-platform: org.hibernate.dialect.H2Dialect
     defer-datasource-initialization: true
     hibernate:
       ddl-auto: update
     show-sql: true
+  sql:
+    init:
+      mode: always
