@@ -42,7 +42,7 @@ public class BookService {
 
         book = bookRepository.save(book);
 
-        inventory.setProductId(book.getId());
+        inventory.setBookId(book.getId());
         inventory.setStock(10);
         inventoryRepository.save(inventory);
 
