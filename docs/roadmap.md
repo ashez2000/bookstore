@@ -7,6 +7,24 @@ Toy microservice project, kept minimal. Objectives, in order:
 
 Each task below is one commit. Do them in order. A task is done when its "Done when" line holds and the build is green.
 
+## Progress
+
+Update the checkbox when a task's commit lands.
+
+- [x] T1. Fix root build and ignore build output (`3511e6e`)
+- [ ] T2. Make the root pom the parent
+- [ ] T3. Upgrade to Spring Boot 4
+- [ ] T4. Add PostgreSQL via docker compose
+- [ ] T5. Add Flyway to each service
+- [ ] T6. Simplify the books schema and seed data
+- [ ] T7. Books: command handlers and error mapping
+- [ ] T8. Payments: command handler and idempotency
+- [ ] T9. Orders: schema, enum, and saga state
+- [ ] T10. Orders: messages, transport, HTTP clients
+- [ ] T11. Orders: orchestrator
+- [ ] T12. Tests
+- [ ] T13. Docs
+
 ## Target design
 
 | Service  | Port | Database   | Owns                       |
