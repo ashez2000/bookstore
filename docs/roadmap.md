@@ -12,7 +12,7 @@ Each task below is one commit. Do them in order. A task is done when its "Done w
 Update the checkbox when a task's commit lands.
 
 - [x] T1. Fix root build and ignore build output (`3511e6e`)
-- [ ] T2. Make the root pom the parent
+- [x] T2. Make the root pom the parent (`73ad1cc`)
 - [ ] T3. Upgrade to Spring Boot 4
 - [ ] T4. Add PostgreSQL via docker compose
 - [ ] T5. Add Flyway to each service
