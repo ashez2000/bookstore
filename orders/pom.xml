@@ -14,7 +14,7 @@
     <description>Orders Service for BookStore application</description>
 
     <properties>
-        <spring-cloud.version>2025.0.0</spring-cloud.version>
+        <spring-cloud.version>2025.1.5</spring-cloud.version>
     </properties>
 
     <dependencies>
