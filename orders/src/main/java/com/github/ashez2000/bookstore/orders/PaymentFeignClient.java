@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
-@FeignClient("payments")
+@FeignClient(name = "payments", url = "localhost:3000")
 public interface PaymentFeignClient {
 
 

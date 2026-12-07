@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
-@FeignClient("books")
+@FeignClient(name = "books", url = "localhost:8080")
 public interface BookFeignClient {
 
     @GetMapping("/api/books/{id}")
