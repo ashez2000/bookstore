@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
 import java.math.BigDecimal;
@@ -34,8 +36,12 @@ public class Book {
     @Column(name = "price", nullable = false, precision = 12, scale = 2)
     private BigDecimal price;
 
+    @JdbcTypeCode(SqlTypes.CHAR)
     @Column(name = "currency", nullable = false, columnDefinition = "CHAR(3)")
     private String currency = "INR";
+
+    @Column(name = "stock", nullable = false)
+    private Integer stock = 0;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -55,4 +61,15 @@ public class Book {
         this.updatedAt = LocalDateTime.now();
     }
 
+
+    public void decrementStock() {
+        if (stock <= 0) {
+            throw new IllegalStateException("Book is out of stock");
+        }
+        stock--;
+    }
+
+    public void incrementStock() {
+        stock++;
+    }
 }

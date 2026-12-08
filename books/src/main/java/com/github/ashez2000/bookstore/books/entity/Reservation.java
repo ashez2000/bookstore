@@ -28,9 +28,6 @@ public class Reservation {
     @Enumerated(EnumType.STRING)
     private ReservationStatus status;
 
-    @Column(name = "expires_at", nullable = false, updatable = false)
-    private LocalDateTime expiresAt;
-
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

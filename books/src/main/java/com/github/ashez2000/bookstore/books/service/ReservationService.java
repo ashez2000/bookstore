@@ -1,9 +1,9 @@
 package com.github.ashez2000.bookstore.books.service;
 
-import com.github.ashez2000.bookstore.books.entity.Inventory;
+import com.github.ashez2000.bookstore.books.entity.Book;
 import com.github.ashez2000.bookstore.books.entity.Reservation;
 import com.github.ashez2000.bookstore.books.entity.ReservationStatus;
-import com.github.ashez2000.bookstore.books.repository.InventoryRepository;
+import com.github.ashez2000.bookstore.books.repository.BookRepository;
 import com.github.ashez2000.bookstore.books.repository.ReservationRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +19,7 @@ public class ReservationService {
     private ReservationRepository reservationRepository;
 
     @Autowired
-    private InventoryRepository inventoryRepository;
+    private BookRepository bookRepository;
 
     @Transactional
     public void reserveBook(Long orderId, Long bookId) {
@@ -33,11 +33,11 @@ public class ReservationService {
         }
 
         // 2. Lock book record & check stock
-        Inventory inventory = inventoryRepository.findByBookIdForUpdate(bookId)
+        Book book = bookRepository.findByIdForUpdate(bookId)
                 .orElseThrow(() -> new EntityNotFoundException("Book not found: " + bookId));
 
-        inventory.decrementStock();
-        inventoryRepository.save(inventory);
+        book.decrementStock();
+        bookRepository.save(book);
 
         // 3. Record reservation
         Reservation reservation = new Reservation(orderId, bookId);
@@ -58,11 +58,11 @@ public class ReservationService {
         }
 
         // 2. Lock book and replenish inventory
-        Inventory inventory = inventoryRepository.findByBookIdForUpdate(reservation.getBookId())
+        Book book = bookRepository.findByIdForUpdate(reservation.getBookId())
                 .orElseThrow(() -> new EntityNotFoundException("Book not found"));
 
-        inventory.incrementStock();
-        inventoryRepository.save(inventory);
+        book.incrementStock();
+        bookRepository.save(book);
 
         // 3. Mark reservation as released
         reservation.release();

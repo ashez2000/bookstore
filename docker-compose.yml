@@ -16,3 +16,10 @@ services:
 
 volumes:
   pgdata:
+
+# Fixed subnet so the default 172.17.0.0/16 can't clash with VPN routes on dev machines.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24

@@ -1,0 +1,3 @@
+ALTER TABLE books ADD COLUMN stock INTEGER NOT NULL DEFAULT 0;
+DROP TABLE inventory;
+ALTER TABLE reservations DROP COLUMN expires_at;
