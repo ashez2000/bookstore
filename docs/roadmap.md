@@ -16,7 +16,7 @@ Update the checkbox when a task's commit lands.
 - [x] T3. Upgrade to Spring Boot 4 (`1f3c18d`)
 - [x] T4. Add PostgreSQL via docker compose (`a1efaba`)
 - [x] T5. Add Flyway to each service (`0ec1a28`)
-- [ ] T6. Simplify the books schema and seed data
+- [x] T6. Simplify the books schema and seed data (`12ccaf3`)
 - [ ] T7. Books: command handlers and error mapping
 - [ ] T8. Payments: command handler and idempotency
 - [ ] T9. Orders: schema, enum, and saga state
