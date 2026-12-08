@@ -15,7 +15,7 @@ Update the checkbox when a task's commit lands.
 - [x] T2. Make the root pom the parent (`73ad1cc`)
 - [x] T3. Upgrade to Spring Boot 4 (`1f3c18d`)
 - [x] T4. Add PostgreSQL via docker compose (`a1efaba`)
-- [ ] T5. Add Flyway to each service
+- [x] T5. Add Flyway to each service (`0ec1a28`)
 - [ ] T6. Simplify the books schema and seed data
 - [ ] T7. Books: command handlers and error mapping
 - [ ] T8. Payments: command handler and idempotency
