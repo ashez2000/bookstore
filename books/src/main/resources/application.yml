@@ -9,9 +9,8 @@ spring:
     username: ${DB_USER:bookstore}
     password: ${DB_PASSWORD:bookstore}
   jpa:
-    defer-datasource-initialization: true
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     show-sql: true
   sql:
     init:
