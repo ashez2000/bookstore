@@ -17,7 +17,7 @@ Update the checkbox when a task's commit lands.
 - [x] T4. Add PostgreSQL via docker compose (`a1efaba`)
 - [x] T5. Add Flyway to each service (`0ec1a28`)
 - [x] T6. Simplify the books schema and seed data (`12ccaf3`)
-- [ ] T7. Books: command handlers and error mapping
+- [x] T7. Books: command handlers and error mapping (`4a363d8`)
 - [ ] T8. Payments: command handler and idempotency
 - [ ] T9. Orders: schema, enum, and saga state
 - [ ] T10. Orders: messages, transport, HTTP clients
@@ -64,7 +64,7 @@ Messages (plain records in each service, shared by copy to avoid a shared module
 | `ConfirmBook`     | books    | `BookConfirmed`                        |
 | `ReleaseBook`     | books    | `BookReleased`                         |
 
-Every message carries `orderId` (the saga id) and a `messageId`. Participants are idempotent per `orderId`, so at-least-once delivery is safe.
+Every message carries `orderId` (the saga id). Participants are idempotent per `orderId`, so at-least-once delivery is safe. No separate `messageId` is used.
 
 Saga steps and order status (stored on the order row, so the saga survives restarts):
 
@@ -201,7 +201,7 @@ Not built now: outbox table, dead-letter handling, retries. Noted in "Later".
 1. Add `KafkaSagaTransport` in orders: `send` publishes the command to `books.commands` or `payments.commands`, keyed by `orderId`.
 2. Add `@KafkaListener` in orders on `saga.replies` that calls `OrderSaga.onReply`.
 3. In books and payments, add a `@KafkaListener` on their command topic that calls the existing `handle(...)` and publishes the reply. Keep the REST controllers or delete them.
-4. Dedupe by `messageId` or rely on the per-`orderId` idempotency already in place.
+4. Rely on the per-`orderId` idempotency already in place. Add a `messageId` only if a handler ever needs per-message dedupe.
 5. Switch the bean with a property (`saga.transport=kafka`). The orchestrator and handlers stay unchanged.
 6. Add the transactional outbox in each service so the state change and the published message commit together.
 
