@@ -1,80 +1,79 @@
 package com.github.ashez2000.bookstore.books.service;
 
-import com.github.ashez2000.bookstore.books.entity.Book;
 import com.github.ashez2000.bookstore.books.entity.Reservation;
 import com.github.ashez2000.bookstore.books.entity.ReservationStatus;
+import com.github.ashez2000.bookstore.books.message.Messages.*;
 import com.github.ashez2000.bookstore.books.repository.BookRepository;
 import com.github.ashez2000.bookstore.books.repository.ReservationRepository;
-import jakarta.persistence.EntityNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Optional;
-
+/**
+ * Saga participant. Every handler is idempotent per order id, so a command
+ * can be delivered more than once.
+ */
 @Service
+@RequiredArgsConstructor
 public class ReservationService {
 
-    @Autowired
-    private ReservationRepository reservationRepository;
-
-    @Autowired
-    private BookRepository bookRepository;
+    private final ReservationRepository reservationRepository;
+    private final BookRepository bookRepository;
 
     @Transactional
-    public void reserveBook(Long orderId, Long bookId) {
-        // 1. Idempotency Check: Already processed?
-        Optional<Reservation> existing = reservationRepository.findByOrderId(orderId);
+    public Reply handle(ReserveBook cmd) {
+        var existing = reservationRepository.findByOrderId(cmd.orderId());
         if (existing.isPresent()) {
-            if (existing.get().getStatus() == ReservationStatus.RESERVED) {
-                return; // Duplicate Feign call: safe no-op
+            // Duplicate command: repeat the original answer.
+            if (existing.get().getStatus() == ReservationStatus.RELEASED) {
+                return new ReserveFailed(cmd.orderId(), "Reservation was already released");
             }
-            throw new IllegalStateException("Reservation in invalid state: " + existing.get().getStatus());
+            var reserved = bookRepository.findById(existing.get().getBookId()).orElseThrow();
+            return new BookReserved(cmd.orderId(), reserved.getPrice());
         }
 
-        // 2. Lock book record & check stock
-        Book book = bookRepository.findByIdForUpdate(bookId)
-                .orElseThrow(() -> new EntityNotFoundException("Book not found: " + bookId));
+        var book = bookRepository.findByIdForUpdate(cmd.bookId()).orElse(null);
+        if (book == null) {
+            return new ReserveFailed(cmd.orderId(), "Book not found: " + cmd.bookId());
+        }
+        if (book.getStock() <= 0) {
+            return new ReserveFailed(cmd.orderId(), "Book is out of stock: " + cmd.bookId());
+        }
 
         book.decrementStock();
         bookRepository.save(book);
-
-        // 3. Record reservation
-        Reservation reservation = new Reservation(orderId, bookId);
-        reservationRepository.save(reservation);
+        reservationRepository.save(new Reservation(cmd.orderId(), cmd.bookId()));
+        return new BookReserved(cmd.orderId(), book.getPrice());
     }
 
     @Transactional
-    public void releaseBook(Long orderId) {
-        // 1. Check if reservation exists
-        Optional<Reservation> optionalReservation = reservationRepository.findByOrderId(orderId);
-        if (optionalReservation.isEmpty()) {
-            return; // Order was never reserved or failed earlier: safe no-op
-        }
-
-        Reservation reservation = optionalReservation.get();
+    public Reply handle(ConfirmBook cmd) {
+        var reservation = reservationRepository.findByOrderId(cmd.orderId())
+                .orElseThrow(() -> new IllegalStateException("No reservation for order " + cmd.orderId()));
         if (reservation.getStatus() == ReservationStatus.RELEASED) {
-            return; // Already compensated: safe no-op
+            throw new IllegalStateException("Reservation for order " + cmd.orderId() + " was released");
+        }
+        reservation.confirm();
+        reservationRepository.save(reservation);
+        return new BookConfirmed(cmd.orderId());
+    }
+
+    @Transactional
+    public Reply handle(ReleaseBook cmd) {
+        var reservation = reservationRepository.findByOrderId(cmd.orderId()).orElse(null);
+        // Nothing reserved, or already released: nothing to undo.
+        if (reservation == null || reservation.getStatus() == ReservationStatus.RELEASED) {
+            return new BookReleased(cmd.orderId());
+        }
+        if (reservation.getStatus() == ReservationStatus.CONFIRMED) {
+            throw new IllegalStateException("Reservation for order " + cmd.orderId() + " is already confirmed");
         }
 
-        // 2. Lock book and replenish inventory
-        Book book = bookRepository.findByIdForUpdate(reservation.getBookId())
-                .orElseThrow(() -> new EntityNotFoundException("Book not found"));
-
+        var book = bookRepository.findByIdForUpdate(reservation.getBookId()).orElseThrow();
         book.incrementStock();
         bookRepository.save(book);
-
-        // 3. Mark reservation as released
         reservation.release();
         reservationRepository.save(reservation);
+        return new BookReleased(cmd.orderId());
     }
-
-    @Transactional
-    public void confirmReservation(Long orderId) {
-        reservationRepository.findByOrderId(orderId).ifPresent(reservation -> {
-            reservation.confirm();
-            reservationRepository.save(reservation);
-        });
-    }
-
 }

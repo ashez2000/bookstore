@@ -1,31 +1,35 @@
 package com.github.ashez2000.bookstore.books.controller;
 
+import com.github.ashez2000.bookstore.books.message.Messages.*;
 import com.github.ashez2000.bookstore.books.service.ReservationService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
+/** Thin REST wrapper over the saga command handlers. */
 @RestController
 @RequestMapping(path = "/api/reservations", produces = {MediaType.APPLICATION_JSON_VALUE})
+@RequiredArgsConstructor
 public class ReservationController {
 
-    @Autowired
-    private ReservationService reservationService;
+    private final ReservationService reservationService;
 
-    @PostMapping("/{orderId}/release")
-    public ResponseEntity<Void> release(@PathVariable Long orderId) {
-        reservationService.releaseBook(orderId);
-        return ResponseEntity.ok().build();
+    @PostMapping
+    public ResponseEntity<Reply> reserve(@RequestBody ReserveBook command) {
+        var reply = reservationService.handle(command);
+        var status = reply instanceof ReserveFailed ? HttpStatus.CONFLICT : HttpStatus.OK;
+        return ResponseEntity.status(status).body(reply);
     }
 
     @PostMapping("/{orderId}/confirm")
-    public ResponseEntity<Void> confirm(@PathVariable Long orderId) {
-        reservationService.confirmReservation(orderId);
-        return ResponseEntity.ok().build();
+    public ResponseEntity<Reply> confirm(@PathVariable Long orderId) {
+        return ResponseEntity.ok(reservationService.handle(new ConfirmBook(orderId)));
     }
 
+    @PostMapping("/{orderId}/release")
+    public ResponseEntity<Reply> release(@PathVariable Long orderId) {
+        return ResponseEntity.ok(reservationService.handle(new ReleaseBook(orderId)));
+    }
 }
