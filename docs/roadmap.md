@@ -21,7 +21,7 @@ Update the checkbox when a task's commit lands.
 - [x] T8. Payments: command handler and idempotency (`5665cdd`)
 - [x] T9. Orders: schema, enum, and saga state (`19b6fb7`)
 - [x] T10. Orders: messages, transport, HTTP clients (`330ef0c`)
-- [ ] T11. Orders: orchestrator
+- [x] T11. Orders: orchestrator (`4ecf59a`)
 - [ ] T12. Tests
 - [ ] T13. Docs
 
