@@ -12,3 +12,12 @@ spring:
     hibernate:
       ddl-auto: validate
     show-sql: true
+
+# Downstream services called by the order saga
+books:
+  url: ${BOOKS_URL:http://localhost:8080}
+payments:
+  url: ${PAYMENTS_URL:http://localhost:8082}
+http:
+  connect-timeout: 2s
+  read-timeout: 5s

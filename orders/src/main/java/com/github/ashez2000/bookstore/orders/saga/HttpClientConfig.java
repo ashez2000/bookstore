@@ -1,0 +1,56 @@
+package com.github.ashez2000.bookstore.orders.saga;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.support.RestClientAdapter;
+import org.springframework.web.service.invoker.HttpServiceProxyFactory;
+
+import java.net.http.HttpClient;
+import java.time.Duration;
+
+@Configuration
+class HttpClientConfig {
+
+    @Bean
+    RestClient booksRestClient(@Value("${books.url}") String url,
+                               @Value("${http.connect-timeout}") Duration connectTimeout,
+                               @Value("${http.read-timeout}") Duration readTimeout) {
+        return restClient(url, connectTimeout, readTimeout);
+    }
+
+    @Bean
+    RestClient paymentsRestClient(@Value("${payments.url}") String url,
+                                  @Value("${http.connect-timeout}") Duration connectTimeout,
+                                  @Value("${http.read-timeout}") Duration readTimeout) {
+        return restClient(url, connectTimeout, readTimeout);
+    }
+
+    @Bean
+    BooksClient booksClient(RestClient booksRestClient) {
+        return proxy(booksRestClient, BooksClient.class);
+    }
+
+    @Bean
+    PaymentsClient paymentsClient(RestClient paymentsRestClient) {
+        return proxy(paymentsRestClient, PaymentsClient.class);
+    }
+
+    static RestClient restClient(String baseUrl, Duration connectTimeout, Duration readTimeout) {
+        var httpClient = HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)
+                .connectTimeout(connectTimeout)
+                .build();
+        var factory = new JdkClientHttpRequestFactory(httpClient);
+        factory.setReadTimeout(readTimeout);
+        return RestClient.builder().baseUrl(baseUrl).requestFactory(factory).build();
+    }
+
+    static <T> T proxy(RestClient restClient, Class<T> type) {
+        return HttpServiceProxyFactory.builderFor(RestClientAdapter.create(restClient))
+                .build()
+                .createClient(type);
+    }
+}
