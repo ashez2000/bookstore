@@ -18,7 +18,7 @@ Update the checkbox when a task's commit lands.
 - [x] T5. Add Flyway to each service (`0ec1a28`)
 - [x] T6. Simplify the books schema and seed data (`12ccaf3`)
 - [x] T7. Books: command handlers and error mapping (`4a363d8`)
-- [ ] T8. Payments: command handler and idempotency
+- [x] T8. Payments: command handler and idempotency (`5665cdd`)
 - [ ] T9. Orders: schema, enum, and saga state
 - [ ] T10. Orders: messages, transport, HTTP clients
 - [ ] T11. Orders: orchestrator
