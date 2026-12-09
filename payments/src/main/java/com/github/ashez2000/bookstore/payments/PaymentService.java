@@ -1,28 +1,46 @@
 package com.github.ashez2000.bookstore.payments;
 
-import lombok.AllArgsConstructor;
+import com.github.ashez2000.bookstore.payments.Messages.*;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
+
+/**
+ * Saga participant. Idempotent per order id: the first outcome is stored
+ * and returned for every repeat of the same command.
+ */
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class PaymentService {
+
+    static final String VALID_PIN = "2222-2222-2222-2222";
+    static final String INVALID_PIN = "Invalid card pin";
 
     private final PaymentRepository paymentRepository;
 
-    public String createPayment(CreatePaymentDto data) {
-        if (!data.pin.equals("2222-2222-2222-2222")) {
-            return "Payment Failed";
+    @Transactional
+    public Reply handle(ProcessPayment cmd) {
+        var existing = paymentRepository.findByOrderId(cmd.orderId());
+        if (existing.isPresent()) {
+            return toReply(existing.get());
         }
 
         var payment = new Payment();
-        payment.setOrderId(data.orderId);
-        paymentRepository.save(payment);
-
-        return "Payment Success";
+        payment.setOrderId(cmd.orderId());
+        payment.setAmount(cmd.amount());
+        payment.setStatus(VALID_PIN.equals(cmd.pin()) ? PaymentStatus.SUCCESS : PaymentStatus.FAILED);
+        return toReply(paymentRepository.save(payment));
     }
 
-    public String getStatus(long orderId) {
-        return paymentRepository.findByOrderId(orderId).isPresent() ? "Ok" : "Failed";
+    public Optional<Payment> getPayment(long orderId) {
+        return paymentRepository.findByOrderId(orderId);
     }
 
+    private Reply toReply(Payment payment) {
+        return payment.getStatus() == PaymentStatus.SUCCESS
+                ? new PaymentDone(payment.getOrderId())
+                : new PaymentFailed(payment.getOrderId(), INVALID_PIN);
+    }
 }

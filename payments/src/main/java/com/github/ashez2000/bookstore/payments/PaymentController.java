@@ -1,29 +1,29 @@
 package com.github.ashez2000.bookstore.payments;
 
-import lombok.AllArgsConstructor;
+import com.github.ashez2000.bookstore.payments.Messages.*;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+/** Thin REST wrapper over the saga command handler. */
 @RestController
-@AllArgsConstructor
+@RequestMapping(path = "/api/payments", produces = {MediaType.APPLICATION_JSON_VALUE})
+@RequiredArgsConstructor
 public class PaymentController {
 
-    private PaymentService paymentService;
+    private final PaymentService paymentService;
 
     @PostMapping
-    ResponseEntity<String> createPayment(@RequestBody CreatePaymentDto data) {
-        var status = paymentService.createPayment(data);
-        if (status.equals("Payment Failed")) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(status);
-        }
-        return ResponseEntity.status(HttpStatus.CREATED).body(status);
+    ResponseEntity<Reply> processPayment(@RequestBody ProcessPayment command) {
+        var reply = paymentService.handle(command);
+        var status = reply instanceof PaymentFailed ? HttpStatus.PAYMENT_REQUIRED : HttpStatus.OK;
+        return ResponseEntity.status(status).body(reply);
     }
 
     @GetMapping("/{orderId}")
-    ResponseEntity<String> getPayment(@PathVariable long orderId) {
-        var status = paymentService.getStatus(orderId);
-        return ResponseEntity.status(HttpStatus.OK).body(status);
+    ResponseEntity<Payment> getPayment(@PathVariable long orderId) {
+        return ResponseEntity.of(paymentService.getPayment(orderId));
     }
-
 }
