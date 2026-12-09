@@ -9,7 +9,7 @@ Each task below is one commit. Do them in order. A task is done when its "Done w
 
 ## Progress
 
-Update the checkbox when a task's commit lands.
+Update the checkbox when a task's commit lands. `[~]` means deferred.
 
 - [x] T1. Fix root build and ignore build output (`3511e6e`)
 - [x] T2. Make the root pom the parent (`73ad1cc`)
@@ -22,8 +22,8 @@ Update the checkbox when a task's commit lands.
 - [x] T9. Orders: schema, enum, and saga state (`19b6fb7`)
 - [x] T10. Orders: messages, transport, HTTP clients (`330ef0c`)
 - [x] T11. Orders: orchestrator (`4ecf59a`)
-- [ ] T12. Tests
-- [ ] T13. Docs
+- [~] T12. Tests (deferred)
+- [x] T13. Docs (`72ebae6`)
 
 ## Target design
 
@@ -182,7 +182,7 @@ Not built now: outbox table, dead-letter handling, retries. Noted in "Later".
 
 ### Phase 5: Tests and docs
 
-**T12. Tests**
+**T12. Tests** (deferred)
 - Orders: `OrderSaga` tests with a fake `SagaTransport` that records commands, one test per transition and one for a duplicate reply. `HttpSagaTransport` mapping test (from T10).
 - Books: `ReservationService` idempotency (double reserve, double release, out of stock).
 - Payments: idempotency and bad pin.
