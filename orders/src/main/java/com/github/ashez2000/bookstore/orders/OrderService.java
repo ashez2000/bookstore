@@ -1,6 +1,7 @@
 package com.github.ashez2000.bookstore.orders;
 
 import com.github.ashez2000.bookstore.orders.dto.CreateOrderDto;
+import com.github.ashez2000.bookstore.orders.saga.OrderSaga;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -12,6 +13,7 @@ import java.util.Optional;
 public class OrderService {
 
     private final OrderRepository orderRepository;
+    private final OrderSaga orderSaga;
 
     public List<Order> getOrders() {
         return orderRepository.findAll();
@@ -21,11 +23,16 @@ public class OrderService {
         return orderRepository.findById(id);
     }
 
+    /** Creates the order and runs the saga to completion. Returns the order in its final status. */
     public Order createOrder(CreateOrderDto dto) {
         var order = new Order();
         order.setBookId(dto.getBookId());
         order.setPaymentPin(dto.getPin());
         order.setStatus(OrderStatus.PENDING);
-        return orderRepository.save(order);
+        order = orderRepository.save(order);
+
+        orderSaga.start(order);
+
+        return orderRepository.findById(order.getId()).orElseThrow();
     }
 }
