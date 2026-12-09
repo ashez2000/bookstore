@@ -1,18 +1,17 @@
 package com.github.ashez2000.bookstore.orders;
 
 import com.github.ashez2000.bookstore.orders.dto.CreateOrderDto;
-import com.github.ashez2000.bookstore.orders.dto.QuantityDto;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class OrderService {
-    private OrderRepository orderRepository;
-    private BookFeignClient bookFeignClient;
+
+    private final OrderRepository orderRepository;
 
     public List<Order> getOrders() {
         return orderRepository.findAll();
@@ -23,14 +22,10 @@ public class OrderService {
     }
 
     public Order createOrder(CreateOrderDto dto) {
-        bookFeignClient.reserve(dto.getBookId(), new QuantityDto(dto.getQuantity()));
-
         var order = new Order();
         order.setBookId(dto.getBookId());
-        order.setQuantity(dto.getQuantity());
-        order.setTotalAmount(dto.getTotalAmount());
-        order.setStatus("CREATED");
-
+        order.setPaymentPin(dto.getPin());
+        order.setStatus(OrderStatus.PENDING);
         return orderRepository.save(order);
     }
 }
