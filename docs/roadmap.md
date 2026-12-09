@@ -20,7 +20,7 @@ Update the checkbox when a task's commit lands.
 - [x] T7. Books: command handlers and error mapping (`4a363d8`)
 - [x] T8. Payments: command handler and idempotency (`5665cdd`)
 - [x] T9. Orders: schema, enum, and saga state (`19b6fb7`)
-- [ ] T10. Orders: messages, transport, HTTP clients
+- [x] T10. Orders: messages, transport, HTTP clients (`330ef0c`)
 - [ ] T11. Orders: orchestrator
 - [ ] T12. Tests
 - [ ] T13. Docs
@@ -61,8 +61,8 @@ Messages (plain records in each service, shared by copy to avoid a shared module
 |-------------------|----------|----------------------------------------|
 | `ReserveBook`     | books    | `BookReserved(price)` / `ReserveFailed(reason)` |
 | `ProcessPayment`  | payments | `PaymentDone` / `PaymentFailed(reason)` |
-| `ConfirmBook`     | books    | `BookConfirmed`                        |
-| `ReleaseBook`     | books    | `BookReleased`                         |
+| `ConfirmBook`     | books    | `BookConfirmed` / `ConfirmFailed(reason)` |
+| `ReleaseBook`     | books    | `BookReleased` / `ReleaseFailed(reason)` |
 
 Every message carries `orderId` (the saga id). Participants are idempotent per `orderId`, so at-least-once delivery is safe. No separate `messageId` is used.
 
