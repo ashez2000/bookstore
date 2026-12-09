@@ -19,7 +19,7 @@ Update the checkbox when a task's commit lands.
 - [x] T6. Simplify the books schema and seed data (`12ccaf3`)
 - [x] T7. Books: command handlers and error mapping (`4a363d8`)
 - [x] T8. Payments: command handler and idempotency (`5665cdd`)
-- [ ] T9. Orders: schema, enum, and saga state
+- [x] T9. Orders: schema, enum, and saga state (`19b6fb7`)
 - [ ] T10. Orders: messages, transport, HTTP clients
 - [ ] T11. Orders: orchestrator
 - [ ] T12. Tests
