@@ -8,7 +8,7 @@ Catalog
 - GET /api/books
 - GET /api/books/{id}
 - DELETE /api/books/{id}
-- POST /api/books (incomplete: the request has no isbn, price or currency, so it fails)
+- POST /api/books `{isbn, title, description, author, price, currency?, stock?}`: currency defaults to INR and stock to 10. Returns 201, 400 on invalid input, 409 on a duplicate isbn.
 
 Saga commands (called by orders)
 - POST /api/reservations `{orderId, bookId}`: reserves one copy. Returns `BookReserved` with the price, or 409 `ReserveFailed` when the book is unknown or out of stock.

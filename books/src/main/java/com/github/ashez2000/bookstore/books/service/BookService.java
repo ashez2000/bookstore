@@ -25,10 +25,13 @@ public class BookService {
 
     public Book createBook(CreateBookDto dto) {
         var book = new Book();
+        book.setIsbn(dto.getIsbn());
         book.setTitle(dto.getTitle());
         book.setDescription(dto.getDescription());
         book.setAuthor(dto.getAuthor());
-        book.setStock(10);
+        book.setPrice(dto.getPrice());
+        book.setCurrency(dto.getCurrency());
+        book.setStock(dto.getStock());
         return bookRepository.save(book);
     }
 
