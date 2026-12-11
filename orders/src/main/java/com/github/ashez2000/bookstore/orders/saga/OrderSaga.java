@@ -1,14 +1,14 @@
 package com.github.ashez2000.bookstore.orders.saga;
 
-import com.github.ashez2000.bookstore.orders.Order;
-import com.github.ashez2000.bookstore.orders.OrderRepository;
-import com.github.ashez2000.bookstore.orders.OrderStatus;
+import com.github.ashez2000.bookstore.orders.entity.Order;
+import com.github.ashez2000.bookstore.orders.repository.OrderRepository;
+import com.github.ashez2000.bookstore.orders.entity.OrderStatus;
 import com.github.ashez2000.bookstore.orders.saga.Messages.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import static com.github.ashez2000.bookstore.orders.OrderStatus.*;
+import static com.github.ashez2000.bookstore.orders.entity.OrderStatus.*;
 
 /**
  * Orchestrates the order saga as a state machine kept on the order row.

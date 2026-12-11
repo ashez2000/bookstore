@@ -1,6 +1,9 @@
-package com.github.ashez2000.bookstore.orders;
+package com.github.ashez2000.bookstore.orders.service;
 
 import com.github.ashez2000.bookstore.orders.dto.CreateOrderDto;
+import com.github.ashez2000.bookstore.orders.entity.Order;
+import com.github.ashez2000.bookstore.orders.entity.OrderStatus;
+import com.github.ashez2000.bookstore.orders.repository.OrderRepository;
 import com.github.ashez2000.bookstore.orders.saga.OrderSaga;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
