@@ -1,6 +1,8 @@
-package com.github.ashez2000.bookstore.payments;
+package com.github.ashez2000.bookstore.payments.controller;
 
-import com.github.ashez2000.bookstore.payments.Messages.*;
+import com.github.ashez2000.bookstore.payments.entity.Payment;
+import com.github.ashez2000.bookstore.payments.service.PaymentService;
+import com.github.ashez2000.bookstore.payments.message.Messages.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;

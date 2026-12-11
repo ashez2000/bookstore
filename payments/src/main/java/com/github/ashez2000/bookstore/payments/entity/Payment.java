@@ -1,4 +1,4 @@
-package com.github.ashez2000.bookstore.payments;
+package com.github.ashez2000.bookstore.payments.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;

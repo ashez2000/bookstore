@@ -1,6 +1,9 @@
-package com.github.ashez2000.bookstore.payments;
+package com.github.ashez2000.bookstore.payments.service;
 
-import com.github.ashez2000.bookstore.payments.Messages.*;
+import com.github.ashez2000.bookstore.payments.entity.Payment;
+import com.github.ashez2000.bookstore.payments.entity.PaymentStatus;
+import com.github.ashez2000.bookstore.payments.repository.PaymentRepository;
+import com.github.ashez2000.bookstore.payments.message.Messages.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
