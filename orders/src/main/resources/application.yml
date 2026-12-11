@@ -21,3 +21,14 @@ payments:
 http:
   connect-timeout: 2s
   read-timeout: 5s
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name}

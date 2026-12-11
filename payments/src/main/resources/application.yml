@@ -12,3 +12,14 @@ spring:
     hibernate:
       ddl-auto: validate
     show-sql: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name}

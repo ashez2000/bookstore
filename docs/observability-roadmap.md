@@ -5,7 +5,7 @@ Minimal observability for the three services, using Spring Boot Actuator, Microm
 Each task below is one commit. Do them in order. A task is done when its "Done when" line holds and the build is green.
 ## Progress
 Update the checkbox when a task's commit lands. `[~]` means deferred.
-- [ ] O1. Actuator and metrics endpoints
+- [x] O1. Actuator and metrics endpoints
 - [ ] O2. Zipkin in docker compose
 - [ ] O3. Tracing dependencies and config
 - [ ] O4. Propagate trace context in the orders HTTP clients
