@@ -1,6 +1,6 @@
-package com.github.ashez2000.bookstore.orders.saga;
+package com.github.ashez2000.bookstore.orders.saga.transport;
 
-import com.github.ashez2000.bookstore.orders.saga.Messages.Command;
+import com.github.ashez2000.bookstore.orders.saga.message.Messages.Command;
 
 /**
  * How the saga delivers a command to a participant. The reply comes back

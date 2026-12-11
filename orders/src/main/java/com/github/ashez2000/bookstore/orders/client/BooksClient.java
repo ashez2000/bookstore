@@ -1,6 +1,6 @@
-package com.github.ashez2000.bookstore.orders.saga;
+package com.github.ashez2000.bookstore.orders.client;
 
-import com.github.ashez2000.bookstore.orders.saga.Messages.*;
+import com.github.ashez2000.bookstore.orders.saga.message.Messages.*;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.service.annotation.HttpExchange;

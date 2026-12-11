@@ -1,4 +1,4 @@
-package com.github.ashez2000.bookstore.orders.saga;
+package com.github.ashez2000.bookstore.orders.saga.message;
 
 import java.math.BigDecimal;
 

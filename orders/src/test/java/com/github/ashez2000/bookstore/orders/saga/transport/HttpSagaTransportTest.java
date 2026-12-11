@@ -1,6 +1,9 @@
-package com.github.ashez2000.bookstore.orders.saga;
+package com.github.ashez2000.bookstore.orders.saga.transport;
 
-import com.github.ashez2000.bookstore.orders.saga.Messages.*;
+import com.github.ashez2000.bookstore.orders.saga.message.Messages.*;
+import com.github.ashez2000.bookstore.orders.client.BooksClient;
+import com.github.ashez2000.bookstore.orders.client.HttpClientConfig;
+import com.github.ashez2000.bookstore.orders.client.PaymentsClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.support.DefaultListableBeanFactory;

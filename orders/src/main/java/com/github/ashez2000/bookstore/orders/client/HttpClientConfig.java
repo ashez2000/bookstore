@@ -1,4 +1,4 @@
-package com.github.ashez2000.bookstore.orders.saga;
+package com.github.ashez2000.bookstore.orders.client;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -12,7 +12,7 @@ import java.net.http.HttpClient;
 import java.time.Duration;
 
 @Configuration
-class HttpClientConfig {
+public class HttpClientConfig {
 
     @Bean
     RestClient booksRestClient(@Value("${books.url}") String url,
@@ -48,7 +48,7 @@ class HttpClientConfig {
         return RestClient.builder().baseUrl(baseUrl).requestFactory(factory).build();
     }
 
-    static <T> T proxy(RestClient restClient, Class<T> type) {
+    public static <T> T proxy(RestClient restClient, Class<T> type) {
         return HttpServiceProxyFactory.builderFor(RestClientAdapter.create(restClient))
                 .build()
                 .createClient(type);

@@ -1,6 +1,8 @@
-package com.github.ashez2000.bookstore.orders.saga;
+package com.github.ashez2000.bookstore.orders.saga.transport;
 
-import com.github.ashez2000.bookstore.orders.saga.Messages.*;
+import com.github.ashez2000.bookstore.orders.saga.message.Messages.*;
+import com.github.ashez2000.bookstore.orders.client.BooksClient;
+import com.github.ashez2000.bookstore.orders.client.PaymentsClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
