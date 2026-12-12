@@ -8,7 +8,7 @@ Update the checkbox when a task's commit lands. `[~]` means deferred.
 - [x] O1. Actuator and metrics endpoints
 - [x] O2. Zipkin in docker compose
 - [x] O3. Tracing dependencies and config
-- [ ] O4. Propagate trace context in the orders HTTP clients
+- [x] O4. Propagate trace context in the orders HTTP clients
 - [ ] O5. Trace ids in logs
 - [ ] O6. Docs
 ## Target design
@@ -69,7 +69,8 @@ Not built now: Prometheus, Grafana, log aggregation, custom business metrics, al
 - Done when: a direct `GET /api/books` on `books` shows up in Zipkin as a trace with service name `books`.
 - Commit: `Add Micrometer tracing with Zipkin`
 **O4. Propagate trace context in the orders HTTP clients**
-- In `HttpClientConfig`, inject `RestClient.Builder` and build both clients from it (`builder.clone()` or a prototype, then `.baseUrl(...).requestFactory(...)`). Drop the static `RestClient.builder()` call.
+- In `HttpClientConfig`, inject `RestClient.Builder` and build both clients from it (`builder.clone().baseUrl(...).requestFactory(...)`). Drop the static `RestClient.builder()` call.
+- Add `spring-boot-starter-restclient` to the orders pom. In Boot 4 the `RestClient.Builder` bean is not provided by the web starter, and `orders` fails to start without it.
 - Done when: one `POST /api/orders` produces a single trace in Zipkin with spans from `orders`, `books` and `payments` (reserve, pay, confirm). Check the bad-pin scenario too: the trace includes the `release` call.
 - Commit: `Orders: propagate trace context to downstream calls`
 ### Phase 3: Logs and docs

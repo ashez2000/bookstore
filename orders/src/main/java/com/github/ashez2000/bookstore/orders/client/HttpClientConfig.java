@@ -15,17 +15,19 @@ import java.time.Duration;
 public class HttpClientConfig {
 
     @Bean
-    RestClient booksRestClient(@Value("${books.url}") String url,
+    RestClient booksRestClient(RestClient.Builder builder,
+                               @Value("${books.url}") String url,
                                @Value("${http.connect-timeout}") Duration connectTimeout,
                                @Value("${http.read-timeout}") Duration readTimeout) {
-        return restClient(url, connectTimeout, readTimeout);
+        return restClient(builder, url, connectTimeout, readTimeout);
     }
 
     @Bean
-    RestClient paymentsRestClient(@Value("${payments.url}") String url,
+    RestClient paymentsRestClient(RestClient.Builder builder,
+                                  @Value("${payments.url}") String url,
                                   @Value("${http.connect-timeout}") Duration connectTimeout,
                                   @Value("${http.read-timeout}") Duration readTimeout) {
-        return restClient(url, connectTimeout, readTimeout);
+        return restClient(builder, url, connectTimeout, readTimeout);
     }
 
     @Bean
@@ -38,14 +40,15 @@ public class HttpClientConfig {
         return proxy(paymentsRestClient, PaymentsClient.class);
     }
 
-    static RestClient restClient(String baseUrl, Duration connectTimeout, Duration readTimeout) {
+    // The injected builder carries Boot's tracing interceptor; clone it so each client is independent.
+    static RestClient restClient(RestClient.Builder builder, String baseUrl, Duration connectTimeout, Duration readTimeout) {
         var httpClient = HttpClient.newBuilder()
                 .version(HttpClient.Version.HTTP_1_1)
                 .connectTimeout(connectTimeout)
                 .build();
         var factory = new JdkClientHttpRequestFactory(httpClient);
         factory.setReadTimeout(readTimeout);
-        return RestClient.builder().baseUrl(baseUrl).requestFactory(factory).build();
+        return builder.clone().baseUrl(baseUrl).requestFactory(factory).build();
     }
 
     public static <T> T proxy(RestClient restClient, Class<T> type) {
