@@ -6,7 +6,7 @@ Each task below is one commit. Do them in order. A task is done when its "Done w
 ## Progress
 Update the checkbox when a task's commit lands. `[~]` means deferred.
 - [x] O1. Actuator and metrics endpoints
-- [ ] O2. Zipkin in docker compose
+- [x] O2. Zipkin in docker compose
 - [ ] O3. Tracing dependencies and config
 - [ ] O4. Propagate trace context in the orders HTTP clients
 - [ ] O5. Trace ids in logs
