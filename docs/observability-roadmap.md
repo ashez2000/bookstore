@@ -7,7 +7,7 @@ Each task below is one commit. Do them in order. A task is done when its "Done w
 Update the checkbox when a task's commit lands. `[~]` means deferred.
 - [x] O1. Actuator and metrics endpoints
 - [x] O2. Zipkin in docker compose
-- [ ] O3. Tracing dependencies and config
+- [x] O3. Tracing dependencies and config
 - [ ] O4. Propagate trace context in the orders HTTP clients
 - [ ] O5. Trace ids in logs
 - [ ] O6. Docs
@@ -55,7 +55,7 @@ Not built now: Prometheus, Grafana, log aggregation, custom business metrics, al
 - Done when: `docker compose up -d` starts it and `http://localhost:9411` shows the Zipkin UI.
 - Commit: `Add Zipkin to docker compose`
 **O3. Tracing dependencies and config**
-- Add to the root pom (shared by every service): `micrometer-tracing-bridge-brave` and `zipkin-reporter-brave`. Check the Boot 4 BOM for a `spring-boot-starter-zipkin` or similar starter first and use it if present.
+- Add `spring-boot-starter-zipkin` to the root pom (shared by every service). It brings the Brave bridge and the Zipkin reporter.
 - In each `application.yml`:
   ```yaml
   management:
@@ -66,7 +66,6 @@ Not built now: Prometheus, Grafana, log aggregation, custom business metrics, al
       tracing:
         endpoint: ${ZIPKIN_URL:http://localhost:9411/api/v2/spans}
   ```
-  Verify the property names against the Boot 4 reference, since Boot 4 moved some Actuator classes into new modules.
 - Done when: a direct `GET /api/books` on `books` shows up in Zipkin as a trace with service name `books`.
 - Commit: `Add Micrometer tracing with Zipkin`
 **O4. Propagate trace context in the orders HTTP clients**
