@@ -35,7 +35,7 @@ See [docs/roadmap.md](docs/roadmap.md) for the design and task history.
 Requires Java 21+, Maven and Docker.
 
 ```bash
-docker compose up -d                  # PostgreSQL, wait until healthy
+docker compose up -d                  # PostgreSQL and Zipkin, wait until healthy
 mvn -q package -DskipTests
 
 mvn -pl books spring-boot:run         # terminal 1
@@ -43,7 +43,7 @@ mvn -pl payments spring-boot:run      # terminal 2
 mvn -pl orders spring-boot:run        # terminal 3
 ```
 
-Settings come from environment variables with dev defaults: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` (all services), `BOOKS_URL`, `PAYMENTS_URL` (orders).
+Settings come from environment variables with dev defaults: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` (all services), `BOOKS_URL`, `PAYMENTS_URL` (orders), `ZIPKIN_URL` (all services, default `http://localhost:9411/api/v2/spans`).
 
 Reset all data: `docker compose down -v`.
 
@@ -81,6 +81,16 @@ Inspect results with `curl localhost:8081/api/orders` and `curl localhost:8082/a
 
 `POST /api/orders` returns 201 even when the order is `CANCELLED`. Read `status` and `failureReason` in the body.
 
+## Observability
+Spring Boot Actuator and Micrometer expose health and metrics. Micrometer Tracing sends traces to Zipkin, which `docker compose up -d` starts. Every request is traced, and Zipkin keeps traces in memory only.
+| What    | Where |
+|---------|-------|
+| Health  | `localhost:<port>/actuator/health` (ports 8080, 8081, 8082) |
+| Metrics | `localhost:<port>/actuator/metrics`, for example `/actuator/metrics/http.server.requests` |
+| Traces  | Zipkin UI at http://localhost:9411 |
+To follow one order: place it (see "Try it"), open Zipkin, set the service to `orders` and click "Run query". One trace holds the spans from `orders`, `books` and `payments`. A bad-pin order shows the `release` call too.
+The trace id appears in log lines written during a request, as `[traceId-spanId]` after the thread name. Search the logs of all three services for the id shown in Zipkin. Lines logged outside a request, such as Hibernate `show-sql` output, have no id.
+See [docs/observability-roadmap.md](docs/observability-roadmap.md) for the design and task history.
 ## Moving the saga to Kafka
 
 The saga is split so only the transport changes:

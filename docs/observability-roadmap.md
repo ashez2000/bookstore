@@ -9,8 +9,8 @@ Update the checkbox when a task's commit lands. `[~]` means deferred.
 - [x] O2. Zipkin in docker compose
 - [x] O3. Tracing dependencies and config
 - [x] O4. Propagate trace context in the orders HTTP clients
-- [ ] O5. Trace ids in logs
-- [ ] O6. Docs
+- [x] O5. Trace ids in logs
+- [x] O6. Docs
 ## Target design
 | Piece              | Where                    | Purpose                                   |
 |--------------------|--------------------------|-------------------------------------------|
@@ -75,12 +75,13 @@ Not built now: Prometheus, Grafana, log aggregation, custom business metrics, al
 - Commit: `Orders: propagate trace context to downstream calls`
 ### Phase 3: Logs and docs
 **O5. Trace ids in logs**
-- Boot adds `[app,traceId,spanId]` to the log line automatically when tracing is on. Check the console output of all three services. If missing, set `logging.pattern.correlation: "[${spring.application.name:},%X{traceId:-},%X{spanId:-}] "`.
+- Boot adds `[traceId-spanId]` to the log line automatically when tracing is on (the application name is already in the line). No config is needed. The field is empty for lines logged outside a request, such as Hibernate `show-sql` output.
+- The happy path logs nothing at INFO, so to check, run with `--logging.level.org.springframework.web.servlet.DispatcherServlet=DEBUG`, which logs one line per request.
 - Done when: the same `traceId` appears in the logs of `orders`, `books` and `payments` for one order, and matches the id shown in Zipkin.
 - Commit: `Show trace ids in logs`
 **O6. Docs**
 - Root README: add a short "Observability" section: `docker compose up -d` starts Zipkin, UI at `http://localhost:9411`, the health and metrics URLs per service, and how to find a trace for an order.
-- Add the Observability entry to the docs index or to `roadmap.md` "Later" list (replace the bare "observability" mention with a link to this file).
+- In `roadmap.md`, replace the bare "observability" mention in the "Later" list with a link to this file.
 - Commit: `Document observability`
 ## Later (not planned)
 - Prometheus endpoint (`micrometer-registry-prometheus`) plus Prometheus and Grafana in docker compose.

@@ -205,4 +205,4 @@ Not built now: outbox table, dead-letter handling, retries. Noted in "Later".
 5. Switch the bean with a property (`saga.transport=kafka`). The orchestrator and handlers stay unchanged.
 6. Add the transactional outbox in each service so the state change and the published message commit together.
 
-Other ideas: retry job for orders stuck in `RESERVED`, dead-letter topic, observability, gateway/auth. Each was removed to keep the project small. Reintroduce only when needed.
+Other ideas: retry job for orders stuck in `RESERVED`, dead-letter topic, gateway/auth. Observability is planned in [observability-roadmap.md](observability-roadmap.md). Each was removed to keep the project small. Reintroduce only when needed.
