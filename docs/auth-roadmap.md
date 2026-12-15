@@ -6,7 +6,7 @@ Each task below is one commit. Do them in order. A task is done when its "Done w
 
 ## Progress
 Update the checkbox when a task's commit lands. `[~]` means deferred.
-- [ ] A1. `auth` module skeleton
+- [x] A1. `auth` module skeleton
 - [ ] A2. Users table and registration
 - [ ] A3. Login and JWT issuing
 - [ ] A4. Secure `orders` as a resource server

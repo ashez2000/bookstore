@@ -21,6 +21,7 @@
         <module>books</module>
         <module>orders</module>
         <module>payments</module>
+        <module>auth</module>
     </modules>
 
     <properties>
