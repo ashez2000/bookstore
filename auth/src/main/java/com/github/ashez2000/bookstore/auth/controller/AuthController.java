@@ -1,0 +1,24 @@
+package com.github.ashez2000.bookstore.auth.controller;
+
+import com.github.ashez2000.bookstore.auth.dto.RegisterRequest;
+import com.github.ashez2000.bookstore.auth.dto.UserResponse;
+import com.github.ashez2000.bookstore.auth.service.AuthService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping(path = "/api/auth", produces = MediaType.APPLICATION_JSON_VALUE)
+@RequiredArgsConstructor
+public class AuthController {
+
+    private final AuthService authService;
+
+    @PostMapping("/register")
+    @ResponseStatus(HttpStatus.CREATED)
+    UserResponse register(@Valid @RequestBody RegisterRequest request) {
+        return authService.register(request);
+    }
+}
