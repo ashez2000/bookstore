@@ -1,6 +1,8 @@
 package com.github.ashez2000.bookstore.auth.controller;
 
+import com.github.ashez2000.bookstore.auth.dto.LoginRequest;
 import com.github.ashez2000.bookstore.auth.dto.RegisterRequest;
+import com.github.ashez2000.bookstore.auth.dto.TokenResponse;
 import com.github.ashez2000.bookstore.auth.dto.UserResponse;
 import com.github.ashez2000.bookstore.auth.service.AuthService;
 import jakarta.validation.Valid;
@@ -20,5 +22,10 @@ public class AuthController {
     @ResponseStatus(HttpStatus.CREATED)
     UserResponse register(@Valid @RequestBody RegisterRequest request) {
         return authService.register(request);
+    }
+
+    @PostMapping("/login")
+    TokenResponse login(@Valid @RequestBody LoginRequest request) {
+        return authService.login(request);
     }
 }

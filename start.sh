@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Starts PostgreSQL and Zipkin, then books, payments and orders, with all logs in this terminal.
+# Starts PostgreSQL and Zipkin, then books, payments, orders and auth, with all logs in this terminal.
 # Each log line is prefixed with the service name. Press Ctrl+C to stop everything.
 set -euo pipefail
 cd "$(dirname "$0")"
+# Dev-only default. Set JWT_SECRET (at least 32 bytes) to override.
+export JWT_SECRET="${JWT_SECRET:-dev-only-secret-change-me-0123456789abcdef}"
 
 docker compose up -d --wait
 mvn -q package -DskipTests
@@ -29,5 +31,6 @@ start() {
 start books 32
 start payments 33
 start orders 36
+start auth 35
 
 wait
