@@ -39,15 +39,17 @@ Requires Java 21+, Maven and Docker.
 docker compose up -d                  # PostgreSQL and Zipkin, wait until healthy
 mvn -q package -DskipTests
 
+# In every terminal, set the secrets first (each at least 32 bytes):
+export JWT_SECRET=dev-only-secret-change-me-0123456789abcdef   # at least 32 bytes
+export SERVICE_CLIENT_SECRET=dev-only-orders-client-secret-0123456789
 mvn -pl books spring-boot:run         # terminal 1
 mvn -pl payments spring-boot:run      # terminal 2
-export JWT_SECRET=dev-only-secret-change-me-0123456789abcdef   # at least 32 bytes
 mvn -pl orders spring-boot:run        # terminal 3
 mvn -pl auth spring-boot:run          # terminal 4
 ```
-`./start.sh` does all of this in one terminal and sets a dev `JWT_SECRET` if none is set.
+`./start.sh` does all of this in one terminal and sets dev values for both secrets if none are set.
 
-Settings come from environment variables with dev defaults: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` (all services), `BOOKS_URL`, `PAYMENTS_URL` (orders), `ZIPKIN_URL` (all services, default `http://localhost:9411/api/v2/spans`), `JWT_SECRET` (books, orders and auth, required, at least 32 bytes, must be the same in both).
+Settings come from environment variables with dev defaults: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` (all services), `BOOKS_URL`, `PAYMENTS_URL` (orders), `ZIPKIN_URL` (all services, default `http://localhost:9411/api/v2/spans`), `JWT_SECRET` (books, payments, orders and auth, required, at least 32 bytes, the same in all four), `SERVICE_CLIENT_SECRET` (orders and auth, required, the same in both), `AUTH_URL` (orders, default `http://localhost:8083`).
 
 Reset all data: `docker compose down -v`.
 
@@ -91,7 +93,7 @@ Inspect results with `curl -H "Authorization: Bearer $TOKEN" localhost:8081/api/
 `POST /api/orders` returns 201 even when the order is `CANCELLED`. Read `status` and `failureReason` in the body.
 
 ## Auth
-The `auth` service (port 8083) registers users and issues JWTs. `orders` validates the token on every `/api/**` call and stores the user id (the `sub` claim) on each order. `books` validates tokens too, but only `POST /api/books` is restricted (admin only). The rest of `books` and all of `payments` are open until the service-to-service task, so do not expose them publicly.
+The `auth` service (port 8083) registers users and issues JWTs. `orders` validates the token on every `/api/**` call and stores the user id (the `sub` claim) on each order. `books` and `payments` validate tokens too. Book reads are public. Creating or deleting books needs an `ADMIN` token. The saga endpoints (`/api/reservations`, `/api/payments`) need a service token, which `orders` fetches from `auth` with `SERVICE_CLIENT_SECRET` (`POST /api/auth/service-token`, 5 minute tokens). A user token gets 403 there and no token gets 401.
 | Method | Path                 | Body                | Result                          |
 |--------|----------------------|---------------------|---------------------------------|
 | POST   | `/api/auth/register` | `{email, password}` | 201, `{id, email}`              |

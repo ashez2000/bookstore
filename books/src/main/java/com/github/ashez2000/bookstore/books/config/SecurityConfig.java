@@ -28,9 +28,13 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
-                        .requestMatchers(HttpMethod.POST, "/api/books").hasAuthority("ROLE_ADMIN")
-                        // Other endpoints stay open until A8. Orders calls them without a token.
-                        .anyRequest().permitAll())
+                        .requestMatchers("/error", "/actuator/health", "/actuator/health/**").permitAll()
+                        // Internal saga endpoints, called by orders with a service token.
+                        .requestMatchers("/api/reservations/**").hasAuthority("ROLE_SERVICE")
+                        // Reads are public.
+                        .requestMatchers(HttpMethod.GET, "/api/books", "/api/books/**").permitAll()
+                        .requestMatchers("/api/books", "/api/books/**").hasAuthority("ROLE_ADMIN")
+                        .anyRequest().denyAll())
                 .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(jwtAuthenticationConverter())))
                 .build();
     }

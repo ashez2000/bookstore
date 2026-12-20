@@ -6,6 +6,8 @@ cd "$(dirname "$0")"
 # Dev-only default. Set JWT_SECRET (at least 32 bytes) to override.
 export JWT_SECRET="${JWT_SECRET:-dev-only-secret-change-me-0123456789abcdef}"
 
+# Dev-only default for the orders service credential. Set SERVICE_CLIENT_SECRET (at least 32 bytes) to override.
+export SERVICE_CLIENT_SECRET="${SERVICE_CLIENT_SECRET:-dev-only-orders-client-secret-0123456789}"
 docker compose up -d --wait
 mvn -q package -DskipTests
 

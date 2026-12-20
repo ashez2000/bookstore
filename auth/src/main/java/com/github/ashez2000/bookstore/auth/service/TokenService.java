@@ -19,10 +19,14 @@ public class TokenService {
 
     private final JwtEncoder jwtEncoder;
     private final Duration ttl;
+    private final Duration serviceTtl;
 
-    public TokenService(JwtEncoder jwtEncoder, @Value("${app.jwt.ttl}") Duration ttl) {
+    public TokenService(JwtEncoder jwtEncoder,
+                        @Value("${app.jwt.ttl}") Duration ttl,
+                        @Value("${app.jwt.service-ttl}") Duration serviceTtl) {
         this.jwtEncoder = jwtEncoder;
         this.ttl = ttl;
+        this.serviceTtl = serviceTtl;
     }
 
     public TokenResponse issue(User user) {
@@ -34,8 +38,23 @@ public class TokenService {
                 .issuedAt(now)
                 .expiresAt(now.plus(ttl))
                 .build();
+        return new TokenResponse(encode(claims), ttl.toSeconds());
+    }
+
+    /** Short-lived token for a service, for example {@code sub=orders}, {@code roles=[ROLE_SERVICE]}. */
+    public TokenResponse issueService(String clientId) {
+        var now = Instant.now();
+        var claims = JwtClaimsSet.builder()
+                .subject(clientId)
+                .claim("roles", List.of("ROLE_SERVICE"))
+                .issuedAt(now)
+                .expiresAt(now.plus(serviceTtl))
+                .build();
+        return new TokenResponse(encode(claims), serviceTtl.toSeconds());
+    }
+
+    private String encode(JwtClaimsSet claims) {
         var header = JwsHeader.with(MacAlgorithm.HS256).build();
-        var token = jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
-        return new TokenResponse(token, ttl.toSeconds());
+        return jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
     }
 }

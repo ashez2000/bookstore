@@ -13,7 +13,7 @@ Update the checkbox when a task's commit lands. `[~]` means deferred.
 - [x] A5. Store the user id on orders
 - [x] A6. Docs
 - [x] A7. Roles and admin-only book creation
-- [ ] A8. Secure `books` and `payments`
+- [x] A8. Secure `books` and `payments`
 - [ ] A9. Refresh tokens and logout
 - [ ] A10. RS256 and JWKS
 
@@ -39,6 +39,7 @@ Decisions (change them if you disagree):
 - **No roles in phases 1 and 2.** Authenticated or not. Roles arrive in A7.
 - **Only `orders` is secured until A8.** `books` and `payments` are called by the `orders` saga over HTTP and stay open until then. They must not be exposed publicly in the meantime.
 - **Phases 4 to 7 build on the minimal setup.** They are done after A6, in order. A10 replaces the shared secret from A3 and A4.
+- **Service credential (A8).** `orders` calls `books` and `payments` with its own token, not the user's. `auth` exposes `POST /api/auth/service-token` (`{clientId, clientSecret}`, client id `orders`, secret from `SERVICE_CLIENT_SECRET`). The token has `sub=orders`, `roles=["ROLE_SERVICE"]` and lives 5 minutes (`app.jwt.service-ttl`). `orders` caches it and refreshes it 30 seconds before it expires. If `auth` is unreachable, the saga step fails as "service unavailable". Internal endpoints require `ROLE_SERVICE`. Book reads stay public. `DELETE /api/books/{id}` requires `ROLE_ADMIN`. Reads of `payments` allow `ROLE_SERVICE` or `ROLE_ADMIN`.
 - **Stateless.** No sessions, CSRF disabled for the JSON APIs.
 
 Current state:

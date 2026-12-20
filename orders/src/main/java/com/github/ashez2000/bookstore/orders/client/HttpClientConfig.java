@@ -16,18 +16,20 @@ public class HttpClientConfig {
 
     @Bean
     RestClient booksRestClient(RestClient.Builder builder,
+                               ServiceTokenProvider tokens,
                                @Value("${books.url}") String url,
                                @Value("${http.connect-timeout}") Duration connectTimeout,
                                @Value("${http.read-timeout}") Duration readTimeout) {
-        return restClient(builder, url, connectTimeout, readTimeout);
+        return withServiceToken(restClient(builder, url, connectTimeout, readTimeout), tokens);
     }
 
     @Bean
     RestClient paymentsRestClient(RestClient.Builder builder,
+                                  ServiceTokenProvider tokens,
                                   @Value("${payments.url}") String url,
                                   @Value("${http.connect-timeout}") Duration connectTimeout,
                                   @Value("${http.read-timeout}") Duration readTimeout) {
-        return restClient(builder, url, connectTimeout, readTimeout);
+        return withServiceToken(restClient(builder, url, connectTimeout, readTimeout), tokens);
     }
 
     @Bean
@@ -38,6 +40,16 @@ public class HttpClientConfig {
     @Bean
     PaymentsClient paymentsClient(RestClient paymentsRestClient) {
         return proxy(paymentsRestClient, PaymentsClient.class);
+    }
+
+    /** Attaches the service token to every call. Keeps the tracing interceptor already on the client. */
+    private static RestClient withServiceToken(RestClient client, ServiceTokenProvider tokens) {
+        return client.mutate()
+                .requestInterceptor((request, body, execution) -> {
+                    request.getHeaders().setBearerAuth(tokens.getToken());
+                    return execution.execute(request, body);
+                })
+                .build();
     }
 
     // The injected builder carries Boot's tracing interceptor; clone it so each client is independent.

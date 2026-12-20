@@ -2,12 +2,14 @@ package com.github.ashez2000.bookstore.auth.service;
 
 import com.github.ashez2000.bookstore.auth.dto.LoginRequest;
 import com.github.ashez2000.bookstore.auth.dto.RegisterRequest;
+import com.github.ashez2000.bookstore.auth.dto.ServiceTokenRequest;
 import com.github.ashez2000.bookstore.auth.dto.TokenResponse;
 import com.github.ashez2000.bookstore.auth.dto.UserResponse;
 import com.github.ashez2000.bookstore.auth.entity.User;
 import com.github.ashez2000.bookstore.auth.repository.UserRepository;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -15,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.Instant;
 import java.util.Locale;
 import java.util.UUID;
@@ -27,6 +30,10 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService;
+    @Value("${app.service-client.id}")
+    private String serviceClientId;
+    @Value("${app.service-client.secret}")
+    private String serviceClientSecret;
 
     // Real BCrypt hash of a random value, compared against when the email is unknown.
     private String dummyHash;
@@ -69,6 +76,20 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
         }
         return tokenService.issue(user);
+    }
+
+    /** Client credentials for the one internal client (orders). Compares both values in constant time. */
+    public TokenResponse serviceToken(ServiceTokenRequest request) {
+        boolean idOk = MessageDigest.isEqual(bytes(request.clientId()), bytes(serviceClientId));
+        boolean secretOk = MessageDigest.isEqual(bytes(request.clientSecret()), bytes(serviceClientSecret));
+        if (!idOk || !secretOk) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid client credentials");
+        }
+        return tokenService.issueService(serviceClientId);
+    }
+
+    private static byte[] bytes(String value) {
+        return value.getBytes(StandardCharsets.UTF_8);
     }
 
     private static ResponseStatusException emailTaken() {

@@ -2,6 +2,7 @@ package com.github.ashez2000.bookstore.auth.controller;
 
 import com.github.ashez2000.bookstore.auth.dto.LoginRequest;
 import com.github.ashez2000.bookstore.auth.dto.RegisterRequest;
+import com.github.ashez2000.bookstore.auth.dto.ServiceTokenRequest;
 import com.github.ashez2000.bookstore.auth.dto.TokenResponse;
 import com.github.ashez2000.bookstore.auth.dto.UserResponse;
 import com.github.ashez2000.bookstore.auth.service.AuthService;
@@ -27,5 +28,11 @@ public class AuthController {
     @PostMapping("/login")
     TokenResponse login(@Valid @RequestBody LoginRequest request) {
         return authService.login(request);
+    }
+
+    /** Client credentials grant for internal services. */
+    @PostMapping("/service-token")
+    TokenResponse serviceToken(@Valid @RequestBody ServiceTokenRequest request) {
+        return authService.serviceToken(request);
     }
 }

@@ -16,6 +16,10 @@ app:
   jwt:
     secret: ${JWT_SECRET}
     ttl: 1h
+    service-ttl: 5m
+  service-client:
+    id: orders
+    secret: ${SERVICE_CLIENT_SECRET}
 management:
   endpoints:
     web:
