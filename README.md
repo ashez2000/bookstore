@@ -1,6 +1,6 @@
 # BookStore (Spring Boot Microservices)
 
-A small learning project: three Spring Boot 4 services and one PostgreSQL instance.
+A small learning project: four Spring Boot 4 services and one PostgreSQL instance.
 It demonstrates a **synchronous orchestrated saga** for placing an order (reserve a book, pay, confirm), built so the transport can move to Kafka later.
 
 ## Services
@@ -10,6 +10,7 @@ It demonstrates a **synchronous orchestrated saga** for placing an order (reserv
 | books    | 8080 | `books`    | books, stock, reservations            |
 | orders   | 8081 | `orders`   | orders, saga orchestration            |
 | payments | 8082 | `payments` | payments                              |
+| auth     | 8083 | `auth`     | users, passwords, JWT issuing         |
 
 Each service has its own database, created by `docker/postgres/init.sql`. Schemas are managed by Flyway (`src/main/resources/db/migration`) and applied on service start.
 
@@ -40,10 +41,13 @@ mvn -q package -DskipTests
 
 mvn -pl books spring-boot:run         # terminal 1
 mvn -pl payments spring-boot:run      # terminal 2
+export JWT_SECRET=dev-only-secret-change-me-0123456789abcdef   # at least 32 bytes
 mvn -pl orders spring-boot:run        # terminal 3
+mvn -pl auth spring-boot:run          # terminal 4
 ```
+`./start.sh` does all of this in one terminal and sets a dev `JWT_SECRET` if none is set.
 
-Settings come from environment variables with dev defaults: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` (all services), `BOOKS_URL`, `PAYMENTS_URL` (orders), `ZIPKIN_URL` (all services, default `http://localhost:9411/api/v2/spans`).
+Settings come from environment variables with dev defaults: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` (all services), `BOOKS_URL`, `PAYMENTS_URL` (orders), `ZIPKIN_URL` (all services, default `http://localhost:9411/api/v2/spans`), `JWT_SECRET` (orders and auth, required, at least 32 bytes, must be the same in both).
 
 Reset all data: `docker compose down -v`.
 
@@ -51,8 +55,13 @@ Reset all data: `docker compose down -v`.
 
 Ten books are seeded (ids 1 to 10) with stock 10 each. The only valid card pin is `2222-2222-2222-2222`.
 
+Orders need a JWT. See "Auth" below, then set `TOKEN`:
 ```bash
-order() { curl -s -X POST -H 'Content-Type: application/json' \
+curl -s -X POST -H 'Content-Type: application/json' \
+  -d '{"email":"me@example.com","password":"password123"}' localhost:8083/api/auth/register; echo
+TOKEN=$(curl -s -X POST -H 'Content-Type: application/json' \
+  -d '{"email":"me@example.com","password":"password123"}' localhost:8083/api/auth/login | grep -o '"accessToken":"[^"]*"' | cut -d'"' -f4)
+order() { curl -s -X POST -H 'Content-Type: application/json' -H "Authorization: Bearer $TOKEN" \
   -d "{\"bookId\":$1,\"pin\":\"$2\"}" localhost:8081/api/orders; echo; }
 stock() { curl -s localhost:8080/api/books/$1 | grep -o '"stock":[0-9]*'; }
 ```
@@ -77,15 +86,29 @@ for i in $(seq 11); do order 3 2222-2222-2222-2222; done
 order 4 2222-2222-2222-2222
 ```
 
-Inspect results with `curl localhost:8081/api/orders` and `curl localhost:8082/api/payments/<orderId>`.
+Inspect results with `curl -H "Authorization: Bearer $TOKEN" localhost:8081/api/orders` and `curl localhost:8082/api/payments/<orderId>`.
 
 `POST /api/orders` returns 201 even when the order is `CANCELLED`. Read `status` and `failureReason` in the body.
 
+## Auth
+The `auth` service (port 8083) registers users and issues JWTs. `orders` validates the token on every `/api/**` call and stores the user id (the `sub` claim) on each order. `books` and `payments` are not secured yet. Do not expose them publicly.
+| Method | Path                 | Body                | Result                          |
+|--------|----------------------|---------------------|---------------------------------|
+| POST   | `/api/auth/register` | `{email, password}` | 201, `{id, email}`              |
+| POST   | `/api/auth/login`    | `{email, password}` | 200, `{accessToken, expiresIn}` |
+Passwords are 8 to 72 characters. A duplicate email returns 409 and a wrong login returns 401. Tokens are HS256, signed with `JWT_SECRET`, and last one hour (`sub`, `email`, `iat`, `exp`). `JWT_SECRET` has no default in the services. `start.sh` sets a dev value.
+```bash
+curl -X POST -H 'Content-Type: application/json' -d '{"email":"me@example.com","password":"password123"}' localhost:8083/api/auth/register
+TOKEN=$(curl -s -X POST -H 'Content-Type: application/json' -d '{"email":"me@example.com","password":"password123"}' localhost:8083/api/auth/login | grep -o '"accessToken":"[^"]*"' | cut -d'"' -f4)
+curl -X POST -H 'Content-Type: application/json' -H "Authorization: Bearer $TOKEN" -d '{"bookId":1,"pin":"2222-2222-2222-2222"}' localhost:8081/api/orders
+```
+Without a token, or with an invalid or expired one, `orders` returns 401.
+See [docs/auth-roadmap.md](docs/auth-roadmap.md) for the design and task history.
 ## Observability
 Spring Boot Actuator and Micrometer expose health and metrics. Micrometer Tracing sends traces to Zipkin, which `docker compose up -d` starts. Every request is traced, and Zipkin keeps traces in memory only.
 | What    | Where |
 |---------|-------|
-| Health  | `localhost:<port>/actuator/health` (ports 8080, 8081, 8082) |
+| Health  | `localhost:<port>/actuator/health` (ports 8080 to 8083) |
 | Metrics | `localhost:<port>/actuator/metrics`, for example `/actuator/metrics/http.server.requests` |
 | Traces  | Zipkin UI at http://localhost:9411 |
 To follow one order: place it (see "Try it"), open Zipkin, set the service to `orders` and click "Run query". One trace holds the spans from `orders`, `books` and `payments`. A bad-pin order shows the `release` call too.

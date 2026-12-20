@@ -11,7 +11,7 @@ Update the checkbox when a task's commit lands. `[~]` means deferred.
 - [x] A3. Login and JWT issuing
 - [x] A4. Secure `orders` as a resource server
 - [x] A5. Store the user id on orders
-- [ ] A6. Docs
+- [x] A6. Docs
 - [ ] A7. Roles and admin-only book creation
 - [ ] A8. Secure `books` and `payments`
 - [ ] A9. Refresh tokens and logout
