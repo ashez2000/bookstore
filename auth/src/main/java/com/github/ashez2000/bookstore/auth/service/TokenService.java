@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 
 @Service
 public class TokenService {
@@ -29,6 +30,7 @@ public class TokenService {
         var claims = JwtClaimsSet.builder()
                 .subject(user.getId().toString())
                 .claim("email", user.getEmail())
+                .claim("roles", List.of("ROLE_" + user.getRole()))
                 .issuedAt(now)
                 .expiresAt(now.plus(ttl))
                 .build();

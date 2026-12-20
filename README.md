@@ -47,7 +47,7 @@ mvn -pl auth spring-boot:run          # terminal 4
 ```
 `./start.sh` does all of this in one terminal and sets a dev `JWT_SECRET` if none is set.
 
-Settings come from environment variables with dev defaults: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` (all services), `BOOKS_URL`, `PAYMENTS_URL` (orders), `ZIPKIN_URL` (all services, default `http://localhost:9411/api/v2/spans`), `JWT_SECRET` (orders and auth, required, at least 32 bytes, must be the same in both).
+Settings come from environment variables with dev defaults: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` (all services), `BOOKS_URL`, `PAYMENTS_URL` (orders), `ZIPKIN_URL` (all services, default `http://localhost:9411/api/v2/spans`), `JWT_SECRET` (books, orders and auth, required, at least 32 bytes, must be the same in both).
 
 Reset all data: `docker compose down -v`.
 
@@ -91,7 +91,7 @@ Inspect results with `curl -H "Authorization: Bearer $TOKEN" localhost:8081/api/
 `POST /api/orders` returns 201 even when the order is `CANCELLED`. Read `status` and `failureReason` in the body.
 
 ## Auth
-The `auth` service (port 8083) registers users and issues JWTs. `orders` validates the token on every `/api/**` call and stores the user id (the `sub` claim) on each order. `books` and `payments` are not secured yet. Do not expose them publicly.
+The `auth` service (port 8083) registers users and issues JWTs. `orders` validates the token on every `/api/**` call and stores the user id (the `sub` claim) on each order. `books` validates tokens too, but only `POST /api/books` is restricted (admin only). The rest of `books` and all of `payments` are open until the service-to-service task, so do not expose them publicly.
 | Method | Path                 | Body                | Result                          |
 |--------|----------------------|---------------------|---------------------------------|
 | POST   | `/api/auth/register` | `{email, password}` | 201, `{id, email}`              |
@@ -103,6 +103,11 @@ TOKEN=$(curl -s -X POST -H 'Content-Type: application/json' -d '{"email":"me@exa
 curl -X POST -H 'Content-Type: application/json' -H "Authorization: Bearer $TOKEN" -d '{"bookId":1,"pin":"2222-2222-2222-2222"}' localhost:8081/api/orders
 ```
 Without a token, or with an invalid or expired one, `orders` returns 401.
+Every user has a role, `USER` or `ADMIN`, sent in the token's `roles` claim (`["ROLE_USER"]`). Registration always creates `USER`. Make the first admin by hand, then log in again to get a token with the new role:
+```bash
+docker compose exec postgres psql -U bookstore -d auth -c "update users set role='ADMIN' where email='me@example.com'"
+```
+`POST /api/books` returns 401 without a token, 403 for a `USER` token and 201 for an `ADMIN` token.
 See [docs/auth-roadmap.md](docs/auth-roadmap.md) for the design and task history.
 ## Observability
 Spring Boot Actuator and Micrometer expose health and metrics. Micrometer Tracing sends traces to Zipkin, which `docker compose up -d` starts. Every request is traced, and Zipkin keeps traces in memory only.

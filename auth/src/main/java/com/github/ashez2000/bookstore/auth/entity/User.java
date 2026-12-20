@@ -24,6 +24,10 @@ public class User {
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
+    /** USER or ADMIN. Registration always creates USER. */
+    @Column(nullable = false)
+    private String role = "USER";
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 }
