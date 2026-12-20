@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 @Entity
 @Table(name = "orders")
@@ -20,6 +21,9 @@ public class Order {
     private Long id;
 
     private Long bookId;
+
+    /** The authenticated user who placed the order. Null for orders created before auth. */
+    private UUID userId;
 
     /** Set from the books reply once the book is reserved. */
     private BigDecimal amount;

@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -27,8 +28,9 @@ public class OrderService {
     }
 
     /** Creates the order and runs the saga to completion. Returns the order in its final status. */
-    public Order createOrder(CreateOrderDto dto) {
+    public Order createOrder(CreateOrderDto dto, UUID userId) {
         var order = new Order();
+        order.setUserId(userId);
         order.setBookId(dto.getBookId());
         order.setPaymentPin(dto.getPin());
         order.setStatus(OrderStatus.PENDING);

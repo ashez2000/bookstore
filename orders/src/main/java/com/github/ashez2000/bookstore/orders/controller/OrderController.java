@@ -8,9 +8,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping(path = "/api/orders", produces = {MediaType.APPLICATION_JSON_VALUE})
@@ -30,8 +33,8 @@ public class OrderController {
     }
 
     @PostMapping
-    ResponseEntity<Order> createOrder(@Valid @RequestBody CreateOrderDto data) {
-        var order = orderService.createOrder(data);
+    ResponseEntity<Order> createOrder(@Valid @RequestBody CreateOrderDto data, @AuthenticationPrincipal Jwt jwt) {
+        var order = orderService.createOrder(data, UUID.fromString(jwt.getSubject()));
         return ResponseEntity.status(HttpStatus.CREATED).body(order);
     }
 }
